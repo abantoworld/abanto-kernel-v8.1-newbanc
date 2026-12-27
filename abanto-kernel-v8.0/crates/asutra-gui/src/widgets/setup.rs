@@ -24,7 +24,7 @@ pub const SIZE_PRESETS: [(u64, &[u8]); 5] = [
     (0, b"MAX"),
 ];
 
-pub const INSTALL_STEPS: [&[u8]; 21] = [
+pub const INSTALL_STEPS: [&[u8]; 22] = [
     b"boot/abanto-kernel.akb",
     b"boot/abanto-os.aos",
     b"boot/asutra-gui.aui",
@@ -41,6 +41,7 @@ pub const INSTALL_STEPS: [&[u8]; 21] = [
     b"samples/videoplayer.aep",
     b"samples/keyboard.aep",
     b"samples/setup.aep",
+    b"samples/filemanager.aep",
     b"system/drivers/abantofs.adm",
     b"system/drivers/disk_setup.adm",
     b"apps/setup.aep",

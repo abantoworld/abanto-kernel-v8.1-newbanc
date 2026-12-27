@@ -36,6 +36,7 @@ pub enum WindowKind {
     ExternalAep,
     Personalize,
     Setup,
+    FileManager,
 }
 
 #[derive(Copy, Clone, Eq, PartialEq)]
@@ -536,6 +537,7 @@ pub enum IconAction {
     UsersFolder,
     Personalize,
     Setup,
+    FileManager,
 }
 
 #[derive(Copy, Clone)]
@@ -1178,6 +1180,7 @@ impl WindowManager {
             WindowKind::ExternalAep => (420, 270),
             WindowKind::Personalize => ((wa.w - 200).clamp(460, 580), (wa.h - 50).clamp(430, 520)),
             WindowKind::Setup => ((wa.w - 140).clamp(580, 740), (wa.h - 60).clamp(400, 470)),
+            WindowKind::FileManager => ((wa.w - 120).clamp(620, 860), (wa.h - 70).clamp(400, 520)),
         };
 
         let (x, y) = if kind == WindowKind::Keyboard {
@@ -1298,6 +1301,13 @@ impl WindowManager {
                 tf.push_str("Abanto Setup & GPT Installer #");
                 tf.push_u64(id as u64);
                 w.set_status(b"UEFI GPT Partitioner, 64 MiB FAT32 ESP & Multi-Drive OS Installer");
+            }
+            WindowKind::FileManager => {
+                w.set_app_info(b"filemanager", b"abanto://apps/filemanager.aep");
+                tf.push_str("File Manager (filemanager.aep #");
+                tf.push_u64(id as u64);
+                tf.push_str(") [AEP8]");
+                w.set_status(b"Zero-Heap Tabbed Explorer | MAX_TABS=6 | 30-day Recycle Bin");
             }
         }
         w.set_title(tf.as_bytes());
@@ -1829,7 +1839,7 @@ impl WindowManager {
     pub fn start_menu_rect(&self) -> Rect {
         let top = self.shell_paradigm.top_inset();
         let bot = self.shell_paradigm.bottom_inset();
-        let h = 420.min((self.screen_h - top - bot - 16).max(200));
+        let h = 458.min((self.screen_h - top - bot - 16).max(200));
         let w = 440.min((self.screen_w - 16).max(240));
         let x = if self.shell_paradigm.has_win11_bar() {
             6

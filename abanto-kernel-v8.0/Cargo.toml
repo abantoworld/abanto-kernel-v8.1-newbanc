@@ -25,6 +25,7 @@ members = [
     "crates/app-setup",
     "crates/abanto-forge",
     "crates/abanto-sdk-staticlib",
+    "crates/app-filemanager",
 ]
 
 [workspace.package]

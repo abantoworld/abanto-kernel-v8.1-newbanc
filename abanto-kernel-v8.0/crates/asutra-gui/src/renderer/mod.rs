@@ -25,7 +25,7 @@ use apps_view::{
     render_terminal_body, render_video_body,
 };
 use chrome_view::{draw_chrome_logo, render_chrome_body, render_osk_body};
-use crate::widgets::render_setup_body;
+use crate::widgets::{render_filemanager_body, render_setup_body};
 
 fn draw_wallpaper_full(canvas: &GpuCanvas, w: i32, h: i32, theme: &XmlTheme, glass_on: bool) {
     let shader = if glass_on { 2 } else { 0 };
@@ -574,6 +574,7 @@ fn render_window(
         WindowKind::ExternalAep => render_external_aep_body(canvas, win, body),
         WindowKind::Personalize => render_personalize_body(canvas, wm, win, body, cx, cy, left_down),
         WindowKind::Setup => render_setup_body(canvas, win, body),
+        WindowKind::FileManager => render_filemanager_body(canvas, win, body),
     }
 
     canvas.text(r.x + r.w - 14, r.y + r.h - 14, 0xFF64_748B, 1, b"/");
@@ -1244,7 +1245,7 @@ fn render_start_menu(canvas: &GpuCanvas, wm: &WindowManager, theme: &XmlTheme, c
     canvas.panel(sm.x + 8, sm.y + 8, left_w, sm.h - 16, theme.window_body, theme.window_border_idle, 0, 6, 248);
     canvas.text(sm.x + 18, sm.y + 18, theme.accent, 1, b"ABANTO APPLICATIONS");
 
-    let apps: [(&[u8], &[u8], u32, bool); 9] = [
+    let apps: [(&[u8], &[u8], u32, bool); 10] = [
         (b"CH", b"Google Chrome", 0xFF38_BDF8, true),
         (b">_", b"Asutra Terminal", 0xFF38_BDF8, false),
         (b"FS", b"Abanto Files", 0xFF60_A5FA, false),
@@ -1254,6 +1255,7 @@ fn render_start_menu(canvas: &GpuCanvas, wm: &WindowManager, theme: &XmlTheme, c
         (b"VD", b"4K Video Player", 0xFFA7_8BFA, false),
         (b"TH", b"Asutra Personalize", 0xFF2D_D4BF, false),
         (b"OS", b"Abanto OS Setup", 0xFF34_D399, false),
+        (b"FM", b"File Manager (AEP)", 0xFFFA_CC15, false),
     ];
     for (i, &(badge, name, col, is_chrome)) in apps.iter().enumerate() {
         let ay = sm.y + 36 + (i as i32) * 38;

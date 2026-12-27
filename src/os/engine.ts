@@ -245,12 +245,27 @@ const INITIAL_CATALOG: CatalogPackage[] = [
     description: 'Zero-HW On-Screen Keyboard sending events via AsutraInputRing',
     fnv64: '0x9e33456677deaa44',
   },
+  {
+    name: 'filemanager',
+    kind: 'AEP8',
+    id: 205,
+    rev: '1.0',
+    sizeBytes: 18432,
+    uri: 'abanto://samples/filemanager.aep',
+    category: 'apps',
+    description: 'Zero-Heap Tabbed File Manager (MAX_TABS=6, MAX_DIR=128, 30-day Trash)',
+    fnv64: '0xaf44567788efbb55',
+  },
 ];
 
 export function createInitialOsState(): OsSystemState {
   const vfsEntries: VfsNode[] = [
     makeNode('abanto://', 'dir'),
     makeNode('abanto://desktop', 'dir'),
+    makeNode('abanto://downloads', 'dir'),
+    makeNode('abanto://documents', 'dir'),
+    makeNode('abanto://music', 'dir'),
+    makeNode('abanto://trash', 'dir'),
     makeNode('abanto://samples', 'dir'),
     makeNode('abanto://system', 'dir'),
     makeNode('abanto://system/drivers', 'dir'),
@@ -324,6 +339,11 @@ export function createInitialOsState(): OsSystemState {
       'abanto://apps/keyboard.aep',
       'file',
       '[AEP8] keyboard.aep v1.0 | Zero-HW Sandbox (Heap + AFS + AsutraInputRing)',
+    ),
+    makeNode(
+      'abanto://apps/filemanager.aep',
+      'file',
+      '[AEP8] filemanager.aep v1.0 | Zero-HW Sandbox (MAX_TABS=6, MAX_DIR=128, 30-day Trash)',
     ),
 
     // Sandbox appdata

@@ -97,6 +97,12 @@ export const StartMenu: React.FC<StartMenuProps> = ({
       desc: 'AKB8 / AOS8 / AUI8 & Kani Proofs',
       icon: <Layers className="h-4 w-4 text-indigo-300" />,
     },
+    {
+      kind: 'filemanager',
+      label: 'File Manager (AEP)',
+      desc: 'filemanager.aep (Tabbed Zero-Heap AFS)',
+      icon: <FolderOpen className="h-4 w-4 text-amber-400" />,
+    },
   ];
 
   return (

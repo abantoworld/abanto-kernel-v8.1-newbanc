@@ -67,6 +67,7 @@ const ADM_ID_ASUTRA_GPU: u16 = 217;
 const AEP_ID_SETUP: u16 = 0;
 const AEP_ID_CHROME: u16 = 203;
 const AEP_ID_KEYBOARD: u16 = 204;
+const AEP_ID_FILEMANAGER: u16 = 205;
 
 struct BuildOptions {
     release: bool,
@@ -739,6 +740,28 @@ fn run_build(root: &Path, opts: &BuildOptions) {
         );
     }
 
+    if !incremental || !build_dir.join("filemanager.aep").exists() {
+        let fm_ld = root.join("crates/app-filemanager/app-aep.ld");
+        let fm_flags = format!(
+            "-C link-arg=-T{} -C relocation-model=static -C code-model=small",
+            fm_ld.display()
+        );
+        let fm_elf = cargo_build_crate(
+            root,
+            "app-filemanager",
+            "x86_64-unknown-none",
+            opts.release,
+            &fm_flags,
+        );
+        pack_aep_legacy_file(
+            &fm_elf,
+            &build_dir.join("filemanager.aep"),
+            AEP_ID_FILEMANAGER,
+            1,
+            1,
+        );
+    }
+
     let kernel_bytes = fs::read(build_dir.join("abanto-kernel.akb")).expect("read abanto-kernel.akb");
     let os_bytes = fs::read(build_dir.join("abanto-os.aos")).expect("read abanto-os.aos");
     let gui_bytes = fs::read(build_dir.join("asutra-gui.aui")).expect("read asutra-gui.aui");
@@ -759,6 +782,8 @@ fn run_build(root: &Path, opts: &BuildOptions) {
     let aep_chrome_bytes = fs::read(build_dir.join("chrome.aep")).expect("read chrome.aep");
     let aep_keyboard_bytes = fs::read(build_dir.join("keyboard.aep")).expect("read keyboard.aep");
     let aep_setup_bytes = fs::read(build_dir.join("setup.aep")).expect("read setup.aep");
+    let aep_filemanager_bytes =
+        fs::read(build_dir.join("filemanager.aep")).expect("read filemanager.aep");
     let bios_elf = fs::read(build_dir.join("abanto-bios-boot.elf")).expect("read abanto-bios-boot.elf");
     let uefi_bytes = fs::read(build_dir.join("BOOTX64.EFI")).expect("read BOOTX64.EFI");
     let limine_conf = fs::read(root.join("limine.conf")).unwrap_or_default();
@@ -793,6 +818,7 @@ fn run_build(root: &Path, opts: &BuildOptions) {
         &aep_chrome_bytes,
         &aep_keyboard_bytes,
         &aep_setup_bytes,
+        &aep_filemanager_bytes,
     );
 
     write_catalog_bundle(
@@ -814,6 +840,7 @@ fn run_build(root: &Path, opts: &BuildOptions) {
             ("abanto://samples/chrome.aep", 2, &aep_chrome_bytes),
             ("abanto://samples/keyboard.aep", 2, &aep_keyboard_bytes),
             ("abanto://samples/setup.aep", 2, &aep_setup_bytes),
+            ("abanto://samples/filemanager.aep", 2, &aep_filemanager_bytes),
             ("abanto://updates/abantofs_v25.adm", 1, &adm_abantofs_v25_bytes),
         ],
     );
@@ -840,6 +867,7 @@ fn run_build(root: &Path, opts: &BuildOptions) {
          - build/chrome.aep        ({} bytes, magic=AEP8, id=203, fnv64={:#018x})\n  \
          - build/keyboard.aep      ({} bytes, magic=AEP8, id=204, fnv64={:#018x})\n  \
          - build/setup.aep         ({} bytes, magic=AEP8, auto-id=0, fnv64={:#018x})\n  \
+         - build/filemanager.aep   ({} bytes, magic=AEP8, id=205, fnv64={:#018x})\n  \
          - build/BOOTX64.EFI       ({} bytes)\n  \
          - build/abanto.img        ({} MiB Sparse Dual-GPT: Part1=ABANTO-ESP FAT32, Part2=ABANTO-AFS24)",
         kernel_bytes.len(),
@@ -882,6 +910,8 @@ fn run_build(root: &Path, opts: &BuildOptions) {
         read_u64_le(&aep_keyboard_bytes, 24),
         aep_setup_bytes.len(),
         read_u64_le(&aep_setup_bytes, 24),
+        aep_filemanager_bytes.len(),
+        read_u64_le(&aep_filemanager_bytes, 24),
         uefi_bytes.len(),
         opts.disk_size_mb
     );
@@ -2818,6 +2848,7 @@ fn assemble_hybrid_disk_image(
     aep_chrome_bytes: &[u8],
     aep_keyboard_bytes: &[u8],
     aep_setup_bytes: &[u8],
+    aep_filemanager_bytes: &[u8],
 ) {
     let total_sectors = (disk_size_mb as u64) * 1024 * 1024 / (SECTOR_SIZE as u64);
     let afs24_part_start_lba = AFS24_PART_START_LBA as u64;
@@ -2888,6 +2919,7 @@ fn assemble_hybrid_disk_image(
         let (chr_c, _) = fat.write_file(aep_chrome_bytes);
         let (kb_c, _) = fat.write_file(aep_keyboard_bytes);
         let (stp_c, _) = fat.write_file(aep_setup_bytes);
+        let (fm_c, _) = fat.write_file(aep_filemanager_bytes);
 
         fat.write_dir_entries(
             root_c,
@@ -2950,6 +2982,7 @@ fn assemble_hybrid_disk_image(
                 FatDirItem { name: "asutra_gpu.adm".into(), sfn_idx: 14, is_dir: false, cluster: gpu_c, size: adm_asutra_gpu_bytes.len() as u32 },
                 FatDirItem { name: "disk_setup.adm".into(), sfn_idx: 15, is_dir: false, cluster: ds_c, size: adm_disk_setup_bytes.len() as u32 },
                 FatDirItem { name: "setup.aep".into(), sfn_idx: 16, is_dir: false, cluster: stp_c, size: aep_setup_bytes.len() as u32 },
+                FatDirItem { name: "filemanager.aep".into(), sfn_idx: 17, is_dir: false, cluster: fm_c, size: aep_filemanager_bytes.len() as u32 },
             ],
         );
         fat.write_dir_entries(
@@ -3038,6 +3071,7 @@ fn assemble_hybrid_disk_image(
             ("/samples/chrome.aep", aep_chrome_bytes),
             ("/samples/keyboard.aep", aep_keyboard_bytes),
             ("/samples/setup.aep", aep_setup_bytes),
+            ("/samples/filemanager.aep", aep_filemanager_bytes),
             ("/system/drivers/abantofs.adm", adm_abantofs_bytes),
             ("/system/drivers/ata_ahci.adm", adm_ata_ahci_bytes),
             ("/system/drivers/acpi_power.adm", adm_acpi_power_bytes),

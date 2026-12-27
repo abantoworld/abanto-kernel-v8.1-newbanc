@@ -6,7 +6,8 @@ export type WindowKind =
   | 'firefox'
   | 'videoplayer'
   | 'keyboard'
-  | 'architecture';
+  | 'architecture'
+  | 'filemanager';
 
 export type SnapMode = 'none' | 'left' | 'right' | 'top';
 

@@ -6,6 +6,7 @@ pub mod explorer;
 pub mod firefox;
 pub mod firefox_dl;
 pub mod firefox_html;
+pub mod filemanager;
 pub mod osk;
 pub mod setup;
 pub mod terminal;
@@ -13,6 +14,7 @@ pub mod terminal;
 pub use apm::*;
 pub use chrome::*;
 pub use explorer::*;
+pub use filemanager::*;
 pub use firefox::*;
 pub use firefox_dl::*;
 pub use osk::*;
@@ -147,6 +149,10 @@ pub fn launch_icon_action(
             setup_refresh(volume);
             let _ = wm.spawn_window(WindowKind::Setup, None, Some(b"setup"));
         }
+        IconAction::FileManager => {
+            fm_ensure_init(b"abanto://documents", volume);
+            let _ = wm.spawn_window(WindowKind::FileManager, Some(b"abanto://documents"), Some(b"filemanager"));
+        }
     }
 }
 
@@ -245,6 +251,9 @@ pub fn launch_aep_by_name(
     } else if name == b"setup" {
         setup_refresh(volume);
         WindowKind::Setup
+    } else if name == b"filemanager" {
+        fm_ensure_init(b"abanto://documents", volume);
+        WindowKind::FileManager
     } else {
         WindowKind::ExternalAep
     };

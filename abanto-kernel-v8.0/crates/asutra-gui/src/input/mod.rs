@@ -20,9 +20,9 @@ use crate::shell_modes::{WIN11_PINNED_COUNT, WIN11_PINNED_ITEMS};
 use crate::widgets::{
     dispatch_power_action, handle_aep_window_click, handle_apm_click, handle_chrome_click,
     handle_chrome_key, handle_explorer_click, handle_explorer_scroll, handle_firefox_click,
-    handle_firefox_key, handle_firefox_scroll, handle_osk_click, handle_setup_click,
-    handle_terminal_key, handle_terminal_scroll, launch_explorer_at, launch_icon_action,
-    refresh_adm_state,
+    handle_firefox_key, handle_firefox_scroll, handle_filemanager_click, handle_osk_click,
+    handle_setup_click, handle_terminal_key, handle_terminal_scroll, launch_explorer_at,
+    launch_icon_action, refresh_adm_state,
 };
 use crate::window::{
     win_mut, win_ref, IconAction, InteractionState, LayoutMode, ResizeEdge, SnapMode, WindowKind,
@@ -1002,7 +1002,7 @@ fn handle_start_menu_click(
 ) {
     let sm = wm.start_menu_rect();
     let left_w = 236;
-    let actions: [IconAction; 9] = [
+    let actions: [IconAction; 10] = [
         IconAction::Chrome,
         IconAction::Terminal,
         IconAction::Explorer,
@@ -1012,6 +1012,7 @@ fn handle_start_menu_click(
         IconAction::VideoPlayer,
         IconAction::Personalize,
         IconAction::Setup,
+        IconAction::FileManager,
     ];
     for (i, &act) in actions.iter().enumerate() {
         let ay = sm.y + 36 + (i as i32) * 38;
@@ -1158,6 +1159,9 @@ fn handle_window_press(
         WindowKind::VideoPlayer => handle_aep_window_click(slot, cx, cy, volume),
         WindowKind::Personalize => handle_personalize_click(slot, wm, cx, cy, volume),
         WindowKind::Setup => handle_setup_click(slot, cx, cy, wm, volume, power_cap),
+        WindowKind::FileManager => {
+            handle_filemanager_click(slot, cx, cy, clock_ticks, wm, volume, mod_cap, net_sock_cap)
+        }
         _ => {}
     }
 }

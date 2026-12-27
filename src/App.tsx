@@ -15,6 +15,7 @@ import { ApmCenterApp, ApmTab } from './components/ApmCenterApp';
 import { ArchitectureApp } from './components/ArchitectureApp';
 import { BrowserApp } from './components/BrowserApp';
 import { ExplorerApp } from './components/ExplorerApp';
+import { FileManagerApp } from './components/FileManagerApp';
 import { KeyboardApp } from './components/KeyboardApp';
 import { StartMenu } from './components/StartMenu';
 import { Taskbar } from './components/Taskbar';
@@ -87,6 +88,11 @@ function getDefaultWindowSpec(
       return {
         title: 'ABANTO-KERNEL v8.0 — Tier 0-6 Architecture & ABI',
         rect: { x: 230 + cascade, y: 40 + cascade, w: Math.min(780, maxW), h: Math.min(510, maxH) },
+      };
+    case 'filemanager':
+      return {
+        title: 'File Manager — filemanager.aep (AEP8 Zero-Heap)',
+        rect: { x: 180 + cascade, y: 28 + cascade, w: Math.min(920, maxW), h: Math.min(540, maxH) },
       };
   }
 }
@@ -181,6 +187,8 @@ export function App() {
         return <Keyboard className="h-4 w-4 text-slate-200" />;
       case 'architecture':
         return <Layers className="h-4 w-4 text-indigo-300" />;
+      case 'filemanager':
+        return <FolderOpen className="h-4 w-4 text-amber-400" />;
     }
   };
 
@@ -214,6 +222,7 @@ export function App() {
     else if (clean === 'firefox') launchWindow('firefox');
     else if (clean === 'videoplayer') launchWindow('videoplayer');
     else if (clean === 'keyboard') launchWindow('keyboard');
+    else if (clean === 'filemanager') launchWindow('filemanager');
     else launchWindow('apm', { apmTab: 'apps' });
   };
 
@@ -530,6 +539,14 @@ export function App() {
           {win.kind === 'videoplayer' && <VideoPlayerApp />}
           {win.kind === 'keyboard' && <KeyboardApp onKeyPress={handleOskKey} />}
           {win.kind === 'architecture' && <ArchitectureApp />}
+          {win.kind === 'filemanager' && (
+            <FileManagerApp
+              osState={osState}
+              setOsState={setOsState}
+              initialPath={win.initialPath}
+              onLaunchAppByName={launchAppByName}
+            />
+          )}
         </WindowFrame>
       ))}
 
@@ -580,6 +597,7 @@ export function App() {
           'asutravideoplayer': 'videoplayer',
           'onscreenkeyboard': 'keyboard',
           'tier0-6architecture': 'architecture',
+          'filemanageraep': 'filemanager',
         };
         const rawName = contextMenu.appName.toLowerCase().replace(/[^a-z0-9]/g, '');
         const cleanApp = appNameMap[rawName] || rawName;
