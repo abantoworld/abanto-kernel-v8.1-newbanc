@@ -11,7 +11,7 @@ use abanto_abi::asutra_ring::{AsutraCommandRing, AsutraGpuCommand};
 
 use crate::state::{FileManagerState, SIDEBAR_WIDTH_PX};
 
-pub const FILEMANAGER_LAYOUT_XML: &[u8] = br#"<window id="filemanager" magic="AEP8" zero_heap="true" max_tabs="6">
+pub const FILEMANAGER_LAYOUT_XML: &[u8] = br##"<window id="filemanager" magic="AEP8" zero_heap="true" max_tabs="6">
   <topbar height="34">
     <tabs max="6" add_button="true" />
     <controls minimize="true" maximize="true" close="true" />
@@ -37,7 +37,7 @@ pub const FILEMANAGER_LAYOUT_XML: &[u8] = br#"<window id="filemanager" magic="AE
     <preview width="220" collapsible="true" />
   </body>
   <statusbar height="24" left="count_selection" right="view_switch" />
-</window>"#;
+</window>"##;
 
 pub fn emit_initial_frame(
     ring: &AsutraCommandRing,
@@ -173,7 +173,7 @@ pub fn emit_initial_frame(
         4,
         248,
     ));
-    let label = if state.active_tab_count() > 0 {
+    let label: &[u8] = if state.active_tab_count() > 0 {
         b"Ready | Zero-Heap AFS v24 | 30-day Trash"
     } else {
         b"0 tabs"
