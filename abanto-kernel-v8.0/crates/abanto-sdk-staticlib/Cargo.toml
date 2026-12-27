@@ -1,0 +1,15 @@
+[package]
+name = "abanto-sdk-staticlib"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "abanto_sdk"
+path = "src/lib.rs"
+crate-type = ["staticlib"]
+test = false
+bench = false
+
+[dependencies]
+abanto-abi = { path = "../abanto-abi" }

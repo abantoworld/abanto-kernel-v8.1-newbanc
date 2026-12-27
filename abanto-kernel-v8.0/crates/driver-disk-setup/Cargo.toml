@@ -1,0 +1,17 @@
+[package]
+name = "driver-disk-setup"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "driver_disk_setup"
+path = "src/lib.rs"
+
+[[bin]]
+name = "driver-disk-setup"
+path = "src/main.rs"
+
+[dependencies]
+abanto-abi = { path = "../abanto-abi" }
+abanto-sdk = { path = "../abanto-sdk" }

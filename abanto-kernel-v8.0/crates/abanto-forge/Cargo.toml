@@ -1,0 +1,13 @@
+[package]
+name = "abanto-forge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Standalone host CLI SDK tool for scaffolding, building, PQC-sealing, verifying, and installing zero-heap ABANTO .aep apps and .adm drivers."
+
+[[bin]]
+name = "abanto-forge"
+path = "src/main.rs"
+
+[dependencies]
