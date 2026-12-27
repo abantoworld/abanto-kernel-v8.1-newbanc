@@ -439,7 +439,7 @@ pub fn render_filemanager_body(canvas: &GpuCanvas, _win: &Window, body: Rect) {
             canvas.panel(cx + 4, ry - 2, cw - 8, 20, 0xFF1E_3A5F, 0xFF60_A5FA, 0, 3, 235);
         }
         let (badge, col) = if e.is_dir {
-            (b"[DIR]" as &[u8], 0xFFFA_CC15)
+            (b"[DIR]", 0xFFFA_CC15)
         } else if e.uri_bytes().ends_with(b".aep") {
             (b"[AEP]", 0xFF38_BDF8)
         } else if e.uri_bytes().ends_with(b".adm") {
