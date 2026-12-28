@@ -44,8 +44,8 @@ pub fn emit_initial_frame(
     state: &FileManagerState,
     x: i32,
     y: i32,
-    w: i32,
-    h: i32,
+    w: u32,
+    h: u32,
 ) {
     // Window frame background
     let _ = ring.try_push(&AsutraGpuCommand::draw_spatial_panel(
@@ -62,9 +62,9 @@ pub fn emit_initial_frame(
 
     // [ক] Top Tab & Title Bar (34px)
     let _ = ring.try_push(&AsutraGpuCommand::draw_spatial_panel(
-        x + 2,
-        y + 2,
-        w - 4,
+        x.saturating_add(2),
+        y.saturating_add(2),
+        w.saturating_sub(4),
         32,
         0xFF0F_223D,
         0xFF33_4155,
@@ -73,19 +73,19 @@ pub fn emit_initial_frame(
         250,
     ));
     let _ = ring.try_push(&AsutraGpuCommand::draw_text(
-        x + 12,
-        y + 12,
+        x.saturating_add(12),
+        y.saturating_add(12),
         0xFFE2_E8F0,
         1,
         b"[Documents x] [Home x] [+]  filemanager.aep [AEP8]",
     ));
 
     // [খ] Navigation & Breadcrumb/Search Bar (36px)
-    let nav_y = y + 36;
+    let nav_y = y.saturating_add(36);
     let _ = ring.try_push(&AsutraGpuCommand::draw_spatial_panel(
-        x + 4,
+        x.saturating_add(4),
         nav_y,
-        w - 8,
+        w.saturating_sub(8),
         32,
         0xFF0D_1C33,
         0xFF3B_82F6,
@@ -94,19 +94,19 @@ pub fn emit_initial_frame(
         246,
     ));
     let _ = ring.try_push(&AsutraGpuCommand::draw_text(
-        x + 12,
-        nav_y + 10,
+        x.saturating_add(12),
+        nav_y.saturating_add(10),
         0xFFBA_E6FD,
         1,
         b"<- -> ^ R | abanto:// > Documents | Search...",
     ));
 
     // [গ] Action Command Ribbon (36px)
-    let rib_y = y + 70;
+    let rib_y = y.saturating_add(70);
     let _ = ring.try_push(&AsutraGpuCommand::draw_spatial_panel(
-        x + 4,
+        x.saturating_add(4),
         rib_y,
-        w - 8,
+        w.saturating_sub(8),
         32,
         0xFF10_2442,
         0xFF33_4155,
@@ -115,19 +115,19 @@ pub fn emit_initial_frame(
         245,
     ));
     let _ = ring.try_push(&AsutraGpuCommand::draw_text(
-        x + 12,
-        rib_y + 10,
+        x.saturating_add(12),
+        rib_y.saturating_add(10),
         0xFF93_C5FD,
         1,
         b"[+ New] Cut Copy Paste Rename Share Delete | Filter Sort View",
     ));
 
     // [ঘ] Left Navigation Tree (~200px)
-    let body_y = y + 106;
-    let body_h = (h - 134).max(80);
-    let side_w = SIDEBAR_WIDTH_PX.min((w / 3).max(120));
+    let body_y = y.saturating_add(106);
+    let body_h: u32 = h.saturating_sub(134).max(80);
+    let side_w: u32 = (SIDEBAR_WIDTH_PX.max(0) as u32).min((w / 3).max(120));
     let _ = ring.try_push(&AsutraGpuCommand::draw_spatial_panel(
-        x + 4,
+        x.saturating_add(4),
         body_y,
         side_w,
         body_h,
@@ -138,16 +138,18 @@ pub fn emit_initial_frame(
         245,
     ));
     let _ = ring.try_push(&AsutraGpuCommand::draw_text(
-        x + 12,
-        body_y + 10,
+        x.saturating_add(12),
+        body_y.saturating_add(10),
         0xFF60_A5FA,
         1,
         b"PINNED / DRIVES / NET",
     ));
 
     // [ঙ] Main File Canvas
-    let canvas_x = x + side_w + 8;
-    let canvas_w = (w - side_w - 12).max(120);
+    let canvas_x = x
+        .saturating_add(side_w.min(i32::MAX as u32) as i32)
+        .saturating_add(8);
+    let canvas_w: u32 = w.saturating_sub(side_w).saturating_sub(12).max(120);
     let _ = ring.try_push(&AsutraGpuCommand::draw_spatial_panel(
         canvas_x,
         body_y,
@@ -161,11 +163,11 @@ pub fn emit_initial_frame(
     ));
 
     // Bottom Status Bar
-    let st_y = y + h - 24;
+    let st_y = y.saturating_add(h.saturating_sub(24).min(i32::MAX as u32) as i32);
     let _ = ring.try_push(&AsutraGpuCommand::draw_spatial_panel(
-        x + 4,
+        x.saturating_add(4),
         st_y,
-        w - 8,
+        w.saturating_sub(8),
         20,
         0xFF0F_223D,
         0xFF1E_3A5F,
@@ -179,8 +181,8 @@ pub fn emit_initial_frame(
         b"0 tabs"
     };
     let _ = ring.try_push(&AsutraGpuCommand::draw_text(
-        x + 12,
-        st_y + 6,
+        x.saturating_add(12),
+        st_y.saturating_add(6),
         0xFF94_A3B8,
         1,
         label,
